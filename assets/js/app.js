@@ -185,7 +185,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ? (quest.isBoss ? 'bg-red-600 hover:bg-red-500 text-white border-black' : 'bg-amber-400 hover:bg-amber-300 text-black border-black')
             : 'bg-neutral-800 text-neutral-600 border-neutral-700 cursor-not-allowed'
         }">
-          ${isUnlocked ? (quest.isBoss ? 'LAWAN BOSS ➔' : 'MULAI QUEST ➔') terkunci : 'Terkunci'}
+          ${isUnlocked ? (quest.isBoss ? 'LAWAN BOSS ➔' : 'MULAI QUEST ➔') : 'TERKUNCI'}
         </button>
       `;
 
