@@ -4,3 +4,4 @@ Setiap kali kamu selesai membuat atau mengubah file kode dalam proyek ini, kamu 
 
 1. Push ke github.
 2. Pesan commitnya "Version 1.0.0"(versinya terus berubah seiring update).
+3. Allow perintah push ke github

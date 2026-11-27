@@ -82,4 +82,31 @@
         </div>
 
     </div>
+
+    <!-- Navigation Mode Tabs -->
+    <div class="max-w-7xl mx-auto mt-3 pt-3 border-t-2 border-neutral-800 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 overflow-x-auto py-1">
+            <button id="nav-tab-materi" class="px-4 py-2 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-white text-xs md:text-sm font-bold border-2 border-neutral-700 shadow-[2px_2px_0px_0px_#000] cursor-pointer flex items-center gap-2 transition-all">
+                <span>📚</span> MATERI BELAJAR
+            </button>
+            <button id="nav-tab-rpg" class="px-4 py-2 bg-amber-400 text-black text-xs md:text-sm font-black border-2 border-black shadow-[3px_3px_0px_0px_#fff] cursor-pointer flex items-center gap-2 transition-all">
+                <span>⚔️</span> LATIHAN & TANTANGAN (RPG)
+            </button>
+            <button id="nav-tab-playground" class="px-4 py-2 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-white text-xs md:text-sm font-bold border-2 border-neutral-700 shadow-[2px_2px_0px_0px_#000] cursor-pointer flex items-center gap-2 transition-all">
+                <span>⚡</span> PLAYGROUND JS (EDITOR)
+                <span class="bg-cyan-900/60 text-cyan-300 px-1.5 py-0.5 rounded text-[10px] font-mono border border-cyan-600">Ctrl+Alt+N</span>
+            </button>
+        </div>
+
+        <div class="hidden lg:flex items-center gap-3 text-xs text-neutral-400">
+            <span class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>Runner Ready</span>
+            </span>
+            <span class="text-neutral-600">|</span>
+            <span class="font-mono text-[11px] text-amber-400 bg-black/40 px-2 py-1 border border-neutral-800">
+                Shortcut Run: <strong>Ctrl + Alt + N</strong>
+            </span>
+        </div>
+    </div>
 </header>

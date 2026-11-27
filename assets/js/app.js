@@ -78,16 +78,65 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnUsePotion = document.getElementById('btn-use-potion');
   const btnUseShield = document.getElementById('btn-use-shield');
 
+  const materiView = document.getElementById('materi-view');
+  const playgroundView = document.getElementById('playground-view');
+  const navTabMateri = document.getElementById('nav-tab-materi');
+  const navTabRpg = document.getElementById('nav-tab-rpg');
+  const navTabPlayground = document.getElementById('nav-tab-playground');
+
   let currentActiveQuest = null;
   let currentSelectedRealmId = 'realm-1';
   let currentEnemyMaxHp = 100;
   let currentEnemyCurrentHp = 100;
+  let currentMainMode = 'rpg'; // 'materi' | 'rpg' | 'playground'
+  let currentRpgSubView = 'realms'; // 'realms' | 'quests' | 'battle'
 
-  // View Switcher (Realms -> Quests -> Battle)
+  // Mode Switcher (Materi vs RPG vs Playground)
+  function switchMainMode(mode) {
+    currentMainMode = mode;
+
+    if (materiView) materiView.classList.toggle('hidden', mode !== 'materi');
+    if (playgroundView) playgroundView.classList.toggle('hidden', mode !== 'playground');
+
+    const isRpg = mode === 'rpg';
+    if (realmSelectView) realmSelectView.classList.toggle('hidden', !isRpg || currentRpgSubView !== 'realms');
+    if (questsView) questsView.classList.toggle('hidden', !isRpg || currentRpgSubView !== 'quests');
+    if (battleView) battleView.classList.toggle('hidden', !isRpg || currentRpgSubView !== 'battle');
+
+    // Update Nav Tab UI
+    const activeClass = 'px-4 py-2 bg-amber-400 text-black text-xs md:text-sm font-black border-2 border-black shadow-[3px_3px_0px_0px_#fff] cursor-pointer flex items-center gap-2 transition-all';
+    const inactiveClass = 'px-4 py-2 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-white text-xs md:text-sm font-bold border-2 border-neutral-700 shadow-[2px_2px_0px_0px_#000] cursor-pointer flex items-center gap-2 transition-all';
+
+    if (navTabMateri) navTabMateri.className = mode === 'materi' ? activeClass : inactiveClass;
+    if (navTabRpg) navTabRpg.className = mode === 'rpg' ? activeClass : inactiveClass;
+    if (navTabPlayground) navTabPlayground.className = mode === 'playground' ? activeClass : inactiveClass;
+
+    if (mode === 'playground' && window.playgroundApp && window.playgroundApp.cm) {
+      setTimeout(() => window.playgroundApp.cm.refresh(), 50);
+    }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // View Switcher inside RPG (Realms -> Quests -> Battle)
   function switchView(viewName) {
+    currentRpgSubView = viewName;
+    currentMainMode = 'rpg';
+
+    if (materiView) materiView.classList.add('hidden');
+    if (playgroundView) playgroundView.classList.add('hidden');
+
     if (realmSelectView) realmSelectView.classList.toggle('hidden', viewName !== 'realms');
     if (questsView) questsView.classList.toggle('hidden', viewName !== 'quests');
     if (battleView) battleView.classList.toggle('hidden', viewName !== 'battle');
+
+    // Update nav tab
+    const activeClass = 'px-4 py-2 bg-amber-400 text-black text-xs md:text-sm font-black border-2 border-black shadow-[3px_3px_0px_0px_#fff] cursor-pointer flex items-center gap-2 transition-all';
+    const inactiveClass = 'px-4 py-2 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-white text-xs md:text-sm font-bold border-2 border-neutral-700 shadow-[2px_2px_0px_0px_#000] cursor-pointer flex items-center gap-2 transition-all';
+    if (navTabMateri) navTabMateri.className = inactiveClass;
+    if (navTabRpg) navTabRpg.className = activeClass;
+    if (navTabPlayground) navTabPlayground.className = inactiveClass;
+
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -284,16 +333,22 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Code Editor: Tab key & Ctrl+Enter support
+  // Code Editor: Tab key & Ctrl+Alt+N & Ctrl+Enter support
   if (codeEditorEl) {
     codeEditorEl.addEventListener('keydown', (e) => {
+      const isCtrlOrCmd = e.ctrlKey || e.metaKey;
       if (e.key === 'Tab') {
         e.preventDefault();
         const start = codeEditorEl.selectionStart;
         const end = codeEditorEl.selectionEnd;
         codeEditorEl.value = codeEditorEl.value.substring(0, start) + '  ' + codeEditorEl.value.substring(end);
         codeEditorEl.selectionStart = codeEditorEl.selectionEnd = start + 2;
-      } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      } else if (isCtrlOrCmd && e.altKey && (e.key === 'n' || e.key === 'N')) {
+        e.preventDefault();
+        if (btnRunCode && !btnRunCode.disabled) {
+          btnRunCode.click();
+        }
+      } else if (isCtrlOrCmd && !e.altKey && e.key === 'Enter') {
         e.preventDefault();
         if (btnRunCode && !btnRunCode.disabled) {
           btnRunCode.click();
@@ -590,6 +645,43 @@ document.addEventListener('DOMContentLoaded', () => {
       alert(`📜 Kamu memiliki ${state.state.inventory.hintScroll} Hint Scroll. Gunakan saat berada di pertempuran quest untuk meminta bantuan petunjuk.`);
     });
   }
+
+  // Main Nav Tabs
+  if (navTabMateri) {
+    navTabMateri.addEventListener('click', () => {
+      sound.playClick();
+      switchMainMode('materi');
+    });
+  }
+
+  if (navTabRpg) {
+    navTabRpg.addEventListener('click', () => {
+      sound.playClick();
+      switchMainMode('rpg');
+    });
+  }
+
+  if (navTabPlayground) {
+    navTabPlayground.addEventListener('click', () => {
+      sound.playClick();
+      switchMainMode('playground');
+    });
+  }
+
+  // Global listener for Ctrl+Alt+N in Battle Arena
+  window.addEventListener('keydown', (e) => {
+    const isCtrlOrCmd = e.ctrlKey || e.metaKey;
+    if (isCtrlOrCmd && e.altKey && (e.key === 'n' || e.key === 'N')) {
+      if (battleView && !battleView.classList.contains('hidden') && btnRunCode && !btnRunCode.disabled) {
+        e.preventDefault();
+        btnRunCode.click();
+      }
+    }
+  });
+
+  // Global Exports
+  window.updatePlayerHUD = updateHUD;
+  window.switchMainMode = switchMainMode;
 
   // Sound Toggle
   if (elSoundToggle) {

@@ -10,6 +10,18 @@
 <!-- Tailwind CSS CDN -->
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 
+<!-- CodeMirror 5 CDN (Text Editor) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldgutter.min.css">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+
 <!-- Neo-Brutalist Retro Fonts & Custom Styles -->
 <style>
     @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Syne:wght@700;800;900&display=swap');
@@ -36,5 +48,29 @@
     ::-webkit-scrollbar-thumb {
         background: #facc15;
         border: 2px solid #000;
+    }
+
+    /* CodeMirror custom styling */
+    .CodeMirror {
+        font-family: 'JetBrains Mono', monospace !important;
+        font-size: 13.5px !important;
+        line-height: 1.6 !important;
+        height: auto;
+        min-height: 280px;
+        background-color: #0d1117 !important;
+        border: 2px solid #262626;
+    }
+    .CodeMirror-gutters {
+        background-color: #080c10 !important;
+        border-right: 2px solid #262626 !important;
+    }
+    .CodeMirror-linenumber {
+        color: #525252 !important;
+    }
+    .CodeMirror-cursor {
+        border-left: 2px solid #facc15 !important;
+    }
+    .CodeMirror-selected {
+        background-color: #3b82f644 !important;
     }
 </style>
