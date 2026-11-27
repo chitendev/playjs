@@ -101,6 +101,9 @@
                 <button id="btn-use-hint" class="px-2.5 py-1.5 bg-neutral-800 hover:bg-neutral-700 text-xs font-bold border-2 border-neutral-600 shadow-[2px_2px_0px_0px_#000] text-amber-300 hidden sm:inline-block" title="Hint Scroll Tersedia">
                     📜 Hint (<span id="inv-hint">1</span>)
                 </button>
+                <button id="btn-toggle-unlock" class="px-2.5 py-1.5 bg-neutral-800 hover:bg-neutral-700 text-xs font-bold border-2 border-neutral-600 shadow-[2px_2px_0px_0px_#000] text-purple-400" title="Buka Akses Semua Realm & Quest">
+                    🔓 BUKA SEMUA
+                </button>
                 <button id="btn-open-shop" class="px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-black font-black border-2 border-black shadow-[2px_2px_0px_0px_#000]">
                     🛒 SHOP
                 </button>
@@ -128,9 +131,33 @@
             </div>
         </section>
 
-        <!-- QUESTS LIST VIEW (Hidden initially) -->
-        <section id="quests-container" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- Rendered dynamically by app.js -->
+        <!-- VIEW 2: QUESTS LIST VIEW (Hidden initially) -->
+        <section id="quests-view" class="hidden space-y-6">
+            <!-- Top Realm Banner -->
+            <div class="bg-neutral-900 border-4 border-neutral-700 p-6 shadow-[8px_8px_0px_0px_#000] flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <button id="btn-back-to-realm-select" class="px-4 py-2 bg-neutral-800 hover:bg-neutral-700 text-white font-bold border-2 border-neutral-600 shadow-[3px_3px_0px_0px_#000] text-xs mb-3 inline-flex items-center gap-2 cursor-pointer transition-all active:translate-x-1 active:translate-y-1">
+                        ← KEMBALI KE PILIH REALM
+                    </button>
+                    <div class="flex items-center gap-3">
+                        <span id="current-realm-icon" class="text-3xl md:text-4xl p-2 bg-neutral-950 border-2 border-neutral-700 shadow-[2px_2px_0px_0px_#000]">⚡</span>
+                        <div>
+                            <h2 id="current-realm-title" class="text-2xl md:text-3xl font-black text-amber-400 uppercase">REALM 1: SYNTAX WASTELAND</h2>
+                            <p id="current-realm-desc" class="text-neutral-400 text-xs md:text-sm mt-1">Selesaikan quest secara bertahap untuk menaklukkan realm ini!</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="current-realm-progress" class="px-3 py-1.5 bg-neutral-800 border-2 border-neutral-600 font-bold text-xs text-neutral-300">
+                        0/4 QUESTS SELESAI
+                    </span>
+                </div>
+            </div>
+
+            <!-- Quests Cards Grid -->
+            <div id="quests-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Rendered dynamically by app.js -->
+            </div>
         </section>
 
         <!-- VIEW 2: BATTLE ARENA & CODE EDITOR (Hidden initially) -->
@@ -191,14 +218,19 @@
                     <div class="bg-neutral-900 border-4 border-neutral-700 shadow-[6px_6px_0px_0px_#000] flex flex-col">
                         <div class="bg-neutral-800 px-4 py-2 border-b-2 border-neutral-700 flex justify-between items-center text-xs font-bold">
                             <span class="text-neutral-300">⚡ JAVASCRIPT CODE EDITOR</span>
-                            <span class="text-neutral-500">ES6+ Supported</span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-neutral-500 hidden sm:inline">[Tab / Ctrl+Enter]</span>
+                                <button id="btn-reset-code" type="button" class="px-2.5 py-1 bg-neutral-900 hover:bg-neutral-700 text-neutral-300 hover:text-white text-[11px] font-bold border border-neutral-600 cursor-pointer">
+                                    ↺ Reset Kode
+                                </button>
+                            </div>
                         </div>
                         <div class="p-4 bg-neutral-950">
                             <textarea id="code-editor" rows="10" spellcheck="false" class="w-full bg-neutral-950 text-emerald-400 font-mono text-sm p-3 border-2 border-neutral-800 focus:border-amber-400 focus:outline-none resize-y"></textarea>
                         </div>
-                        <div class="p-4 bg-neutral-900 border-t-2 border-neutral-700 flex items-center justify-between">
+                        <div class="p-4 bg-neutral-900 border-t-2 border-neutral-700 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
                             <span class="text-xs text-neutral-400">Tip: Pastikan kodenya mengembalikan nilai (<code class="text-amber-400">return</code>) yang diminta!</span>
-                            <button id="btn-run-code" class="px-6 py-3 bg-amber-400 hover:bg-amber-300 text-black font-black border-2 border-black shadow-[4px_4px_0px_0px_#000] active:translate-x-1 active:translate-y-1 transition-all">
+                            <button id="btn-run-code" class="px-6 py-3 bg-amber-400 hover:bg-amber-300 text-black font-black border-2 border-black shadow-[4px_4px_0px_0px_#000] active:translate-x-1 active:translate-y-1 transition-all cursor-pointer">
                                 JALANKAN KODE (RUN) ⚡
                             </button>
                         </div>
@@ -237,9 +269,14 @@
                 </div>
             </div>
 
-            <button id="btn-next-quest" class="w-full py-3 bg-emerald-400 hover:bg-emerald-300 text-black font-black border-2 border-black shadow-[4px_4px_0px_0px_#000]">
-                LANJUTKAN PETUALANGAN ➔
-            </button>
+            <div class="space-y-3">
+                <button id="btn-next-quest" class="w-full py-3 bg-emerald-400 hover:bg-emerald-300 text-black font-black border-2 border-black shadow-[4px_4px_0px_0px_#000] cursor-pointer">
+                    LANJUTKAN QUEST BERIKUTNYA ➔
+                </button>
+                <button id="btn-vic-back-quests" class="w-full py-2 bg-neutral-800 hover:bg-neutral-700 text-white font-bold border-2 border-neutral-600 shadow-[2px_2px_0px_0px_#000] text-xs cursor-pointer">
+                    ← KEMBALI KE DAFTAR QUEST
+                </button>
+            </div>
         </div>
     </div>
 
@@ -250,9 +287,14 @@
             <h2 class="text-3xl font-black text-red-500">KAMU DIKALAHKAN BUG!</h2>
             <p class="text-sm text-neutral-300">Kodesamamu mengalami kesalahan fatal atau validasi tidak sesuai. Monster melancarkan serangan balik!</p>
             
-            <button id="btn-retry-quest" class="w-full py-3 bg-red-600 hover:bg-red-500 text-white font-black border-2 border-black shadow-[4px_4px_0px_0px_#000]">
-                COBA LAGI (RETRY) ⚔️
-            </button>
+            <div class="space-y-3">
+                <button id="btn-retry-quest" class="w-full py-3 bg-red-600 hover:bg-red-500 text-white font-black border-2 border-black shadow-[4px_4px_0px_0px_#000] cursor-pointer">
+                    COBA LAGI (RETRY) ⚔️
+                </button>
+                <button id="btn-defeat-back-quests" class="w-full py-2 bg-neutral-800 hover:bg-neutral-700 text-white font-bold border-2 border-neutral-600 shadow-[2px_2px_0px_0px_#000] text-xs cursor-pointer">
+                    ← KEMBALI KE DAFTAR QUEST
+                </button>
+            </div>
         </div>
     </div>
 

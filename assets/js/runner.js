@@ -39,8 +39,7 @@ class CodeRunner {
       // We expose console and allow returning values
       const wrappedCode = `
         'use strict';
-        return (async function() {
-          const console = arguments[0];
+        return (async function(console) {
           try {
             ${code}
           } catch (err) {

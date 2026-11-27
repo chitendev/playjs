@@ -40,7 +40,8 @@ class GameState {
         totalBugsFixed: 0,
         bossesDefeated: 0,
         damageDealt: 0
-      }
+      },
+      unlockAllQuests: false
     };
 
     this.state = this.load();
@@ -233,7 +234,23 @@ class GameState {
     };
   }
 
+  toggleUnlockAll() {
+    this.state.unlockAllQuests = !this.state.unlockAllQuests;
+    this.save();
+    return this.state.unlockAllQuests;
+  }
+
   isQuestUnlocked(quest, allQuests) {
+    if (this.state.unlockAllQuests) return true;
+
+    // First quest of any realm is unlocked so players can enter and start any realm directly!
+    if (allQuests && Array.isArray(allQuests)) {
+      const realmQuests = allQuests.filter(q => q.realmId === quest.realmId);
+      if (realmQuests.length > 0 && realmQuests[0].id === quest.id) {
+        return true;
+      }
+    }
+
     if (!quest.requires) return true;
     return !!this.state.completedQuests[quest.requires];
   }
