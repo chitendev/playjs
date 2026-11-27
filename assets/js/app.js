@@ -24,11 +24,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const elInvPotion = document.getElementById('inv-potion');
   const elInvShield = document.getElementById('inv-shield');
   const elInvHint = document.getElementById('inv-hint');
+  const btnUseHint = document.getElementById('btn-use-hint');
 
   // Realm & Quests DOM
   const realmsContainer = document.getElementById('realms-container');
   const questsContainer = document.getElementById('quests-container');
-  const currentRealmTitle = document.getElementById('current-realm-title');
+  let currentRealmTitle = document.getElementById('current-realm-title');
 
   // Battle Arena DOM
   const battleView = document.getElementById('battle-view');
@@ -68,37 +69,43 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnUseShield = document.getElementById('btn-use-shield');
 
   let currentActiveQuest = null;
+  let currentSelectedRealmId = null;
   let currentEnemyMaxHp = 100;
   let currentEnemyCurrentHp = 100;
 
   // Initialize UI
   function updateHUD() {
     const p = state.state.player;
-    elPlayerTitle.textContent = p.title;
-    elPlayerLevel.textContent = `LVL ${p.level}`;
-    elPlayerHp.textContent = p.hp;
-    elPlayerHpMax.textContent = p.maxHp;
-    const hpPercent = Math.round((p.hp / p.maxHp) * 100);
-    elPlayerHpBar.style.width = `${Math.max(0, hpPercent)}%`;
+    if (elPlayerTitle) elPlayerTitle.textContent = p.title;
+    if (elPlayerLevel) elPlayerLevel.textContent = `LVL ${p.level}`;
+    if (elPlayerHp) elPlayerHp.textContent = p.hp;
+    if (elPlayerHpMax) elPlayerHpMax.textContent = p.maxHp;
+    if (elPlayerHpBar) {
+      const hpPercent = Math.round((p.hp / p.maxHp) * 100);
+      elPlayerHpBar.style.width = `${Math.max(0, hpPercent)}%`;
+    }
 
-    const xpPercent = Math.round((p.xp / p.xpToNext) * 100);
-    elPlayerXpBar.style.width = `${Math.min(100, xpPercent)}%`;
-    elPlayerXpText.textContent = `${p.xp} / ${p.xpToNext} XP`;
+    if (elPlayerXpBar) {
+      const xpPercent = Math.round((p.xp / p.xpToNext) * 100);
+      elPlayerXpBar.style.width = `${Math.min(100, xpPercent)}%`;
+    }
+    if (elPlayerXpText) elPlayerXpText.textContent = `${p.xp} / ${p.xpToNext} XP`;
 
-    elPlayerCoins.textContent = p.coins;
-    elPlayerStreak.textContent = p.streak;
+    if (elPlayerCoins) elPlayerCoins.textContent = p.coins;
+    if (elPlayerStreak) elPlayerStreak.textContent = p.streak;
 
     // Inventory
-    elInvPotion.textContent = state.state.inventory.potion;
-    elInvShield.textContent = state.state.inventory.shield;
-    elInvHint.textContent = state.state.inventory.hintScroll;
+    if (elInvPotion) elInvPotion.textContent = state.state.inventory.potion;
+    if (elInvShield) elInvShield.textContent = state.state.inventory.shield;
+    if (elInvHint) elInvHint.textContent = state.state.inventory.hintScroll;
 
     // Sound icon
-    elSoundToggle.textContent = sound.isMuted() ? '🔇 MUTED' : '🔊 AUDIO ON';
+    if (elSoundToggle) elSoundToggle.textContent = sound.isMuted() ? '🔇 MUTED' : '🔊 AUDIO ON';
   }
 
   // Render Realms List
   function renderRealms() {
+    if (!realmsContainer) return;
     realmsContainer.innerHTML = '';
     window.REALMS.forEach(realm => {
       const realmQuests = window.QUESTS.filter(q => q.realmId === realm.id);
@@ -134,26 +141,45 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function selectRealm(realm) {
-    currentRealmTitle.textContent = realm.name;
+    currentSelectedRealmId = realm.id;
+    if (currentRealmTitle) {
+      currentRealmTitle.textContent = realm.name;
+    }
     realmSelectView.classList.add('hidden');
     questsContainer.classList.remove('hidden');
     renderQuests(realm.id);
   }
 
   function renderQuests(realmId) {
+    currentSelectedRealmId = realmId;
+    const realm = window.REALMS.find(r => r.id === realmId);
+    const realmName = realm ? realm.name : 'DAFTAR QUEST';
+    const realmDesc = realm ? realm.description : 'Selesaikan quest secara bertahap untuk menaklukkan realm ini!';
+
     questsContainer.innerHTML = `
-      <div class="col-span-full mb-4">
-        <button id="btn-back-realms-list" class="px-4 py-2 bg-neutral-800 hover:bg-neutral-700 text-white font-bold border-2 border-neutral-600 shadow-[3px_3px_0px_0px_#000]">
-          ← KEMBALI KE PILIH REALM
-        </button>
+      <div class="col-span-full mb-2 bg-neutral-900 border-4 border-neutral-700 p-6 shadow-[6px_6px_0px_0px_#000] flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <button id="btn-back-realms-list" class="px-4 py-2 bg-neutral-800 hover:bg-neutral-700 text-white font-bold border-2 border-neutral-600 shadow-[3px_3px_0px_0px_#000] text-xs mb-3 inline-flex items-center gap-1 cursor-pointer">
+            ← KEMBALI KE PILIH REALM
+          </button>
+          <h2 id="current-realm-title" class="text-2xl md:text-3xl font-black text-amber-400 uppercase">${realmName}</h2>
+          <p class="text-neutral-400 text-xs md:text-sm mt-1">${realmDesc}</p>
+        </div>
       </div>
     `;
 
-    document.getElementById('btn-back-realms-list').addEventListener('click', () => {
-      sound.playClick();
-      questsContainer.classList.add('hidden');
-      realmSelectView.classList.remove('hidden');
-    });
+    // Re-bind currentRealmTitle reference
+    currentRealmTitle = document.getElementById('current-realm-title');
+
+    const btnBackRealmsList = document.getElementById('btn-back-realms-list');
+    if (btnBackRealmsList) {
+      btnBackRealmsList.addEventListener('click', () => {
+        sound.playClick();
+        questsContainer.classList.add('hidden');
+        realmSelectView.classList.remove('hidden');
+        renderRealms();
+      });
+    }
 
     const realmQuests = window.QUESTS.filter(q => q.realmId === realmId);
     realmQuests.forEach((quest, index) => {
@@ -190,10 +216,13 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
 
       if (isUnlocked) {
-        qCard.querySelector('button').addEventListener('click', () => {
-          sound.playClick();
-          startBattle(quest);
-        });
+        const btnStart = qCard.querySelector('button');
+        if (btnStart) {
+          btnStart.addEventListener('click', () => {
+            sound.playClick();
+            startBattle(quest);
+          });
+        }
       }
 
       questsContainer.appendChild(qCard);
@@ -210,235 +239,284 @@ document.addEventListener('DOMContentLoaded', () => {
     questsContainer.classList.add('hidden');
     battleView.classList.remove('hidden');
 
-    questTitleEl.textContent = quest.title;
-    questDescEl.innerHTML = quest.description;
-    enemyNameEl.textContent = quest.enemy;
-    enemyHpEl.textContent = currentEnemyCurrentHp;
-    enemyMaxHpEl.textContent = currentEnemyMaxHp;
-    enemyHpBarEl.style.width = '100%';
+    if (questTitleEl) questTitleEl.textContent = quest.title;
+    if (questDescEl) questDescEl.innerHTML = quest.description;
+    if (enemyNameEl) enemyNameEl.textContent = quest.enemy;
+    if (enemyHpEl) enemyHpEl.textContent = currentEnemyCurrentHp;
+    if (enemyMaxHpEl) enemyMaxHpEl.textContent = currentEnemyMaxHp;
+    if (enemyHpBarEl) enemyHpBarEl.style.width = '100%';
 
     // Load draft or initial code
     const draft = state.getDraft(quest.id);
-    codeEditorEl.value = draft !== null ? draft : quest.initialCode;
-    consoleOutputEl.textContent = '// Console output will appear here...\n';
-    hintBox.classList.add('hidden');
+    if (codeEditorEl) codeEditorEl.value = draft !== null ? draft : quest.initialCode;
+    if (consoleOutputEl) consoleOutputEl.textContent = '// Console output will appear here...\n';
+    if (hintBox) hintBox.classList.add('hidden');
   }
 
   // Run Code
-  btnRunCode.addEventListener('click', async () => {
-    if (!currentActiveQuest) return;
-    sound.playAttack();
-    btnRunCode.disabled = true;
-    btnRunCode.textContent = 'EXECUTING...';
+  if (btnRunCode) {
+    btnRunCode.addEventListener('click', async () => {
+      if (!currentActiveQuest) return;
+      sound.playAttack();
+      btnRunCode.disabled = true;
+      btnRunCode.textContent = 'EXECUTING...';
 
-    const code = codeEditorEl.value;
-    state.saveDraft(currentActiveQuest.id, code);
+      const code = codeEditorEl ? codeEditorEl.value : '';
+      state.saveDraft(currentActiveQuest.id, code);
 
-    const execResult = await runner.run(code);
+      const execResult = await runner.run(code);
 
-    let logText = execResult.logs.length > 0 ? execResult.logs.join('\n') + '\n' : '';
+      let logText = execResult.logs.length > 0 ? execResult.logs.join('\n') + '\n' : '';
 
-    if (!execResult.success) {
-      sound.playError();
-      sound.playDamage();
-      consoleOutputEl.textContent = logText + `[ERROR] ${execResult.error}`;
-      btnRunCode.disabled = false;
-      btnRunCode.textContent = 'JALANKAN KODE (RUN) ⚡';
+      if (!execResult.success) {
+        sound.playError();
+        sound.playDamage();
+        if (consoleOutputEl) consoleOutputEl.textContent = logText + `[ERROR] ${execResult.error}`;
+        btnRunCode.disabled = false;
+        btnRunCode.textContent = 'JALANKAN KODE (RUN) ⚡';
 
-      // Player takes damage on failure
-      const dmg = currentActiveQuest.isBoss ? 30 : 15;
-      const dmgRes = state.takeDamage(dmg);
-      updateHUD();
-
-      if (dmgRes.shielded) {
-        alert('🛡️ Syntax Shield aktif! Kerusakan dari error kode berhasil diserap.');
-      } else {
-        alert(`❌ Kode Error! Kamu terkena ${dmg} damage dari serangan balik ${currentActiveQuest.enemy}.`);
-      }
-
-      if (state.state.player.hp <= 0 || dmgRes.isDead) {
-        modalDefeat.classList.remove('hidden');
-      }
-      return;
-    }
-
-    // Validate result
-    const validation = currentActiveQuest.validate(execResult.result);
-
-    if (validation.success) {
-      sound.playCrit();
-      sound.playVictory();
-      currentEnemyCurrentHp = 0;
-      enemyHpEl.textContent = 0;
-      enemyHpBarEl.style.width = '0%';
-      consoleOutputEl.textContent = logText + `[SUCCESS] Output valid: ${JSON.stringify(execResult.result)}\n⚡ Monster ${currentActiveQuest.enemy} dikalahkan!`;
-
-      // Mark complete & reward
-      setTimeout(() => {
-        const reward = state.markQuestComplete(
-          currentActiveQuest.id,
-          currentActiveQuest.xpReward,
-          currentActiveQuest.coinReward,
-          currentActiveQuest.isBoss
-        );
-
+        // Player takes damage on failure
+        const dmg = currentActiveQuest.isBoss ? 30 : 15;
+        const dmgRes = state.takeDamage(dmg);
         updateHUD();
 
-        vicRewardXp.textContent = `+${reward.earnedXp} XP`;
-        vicRewardCoins.textContent = `+${reward.earnedCoins} ByteCoins`;
-        modalVictory.classList.remove('hidden');
-
-        if (reward.leveledUp) {
-          sound.playLevelUp();
-          alert(`🎉 LEVEL UP! Kamu naik ke Level ${reward.currentLevel}! HP maksimum bertambah.`);
+        if (dmgRes.shielded) {
+          alert('🛡️ Syntax Shield aktif! Kerusakan dari error kode berhasil diserap.');
+        } else {
+          alert(`❌ Kode Error! Kamu terkena ${dmg} damage dari serangan balik ${currentActiveQuest.enemy}.`);
         }
-      }, 500);
 
-    } else {
-      sound.playError();
-      sound.playDamage();
-      consoleOutputEl.textContent = logText + `[VALIDASI GAGAL] ${validation.message}\n(Hasil return: ${JSON.stringify(execResult.result)})`;
-      
-      const dmg = 10;
-      const dmgRes = state.takeDamage(dmg);
-      updateHUD();
-      alert(`⚠️ Validasi Belum Tepat: ${validation.message}. Terkena ${dmg} damage!`);
-    }
+        if (state.state.player.hp <= 0 || dmgRes.isDead) {
+          if (modalDefeat) modalDefeat.classList.remove('hidden');
+        }
+        return;
+      }
 
-    btnRunCode.disabled = false;
-    btnRunCode.textContent = 'JALANKAN KODE (RUN) ⚡';
-  });
+      // Validate result
+      const validation = currentActiveQuest.validate(execResult.result);
+
+      if (validation.success) {
+        sound.playCrit();
+        sound.playVictory();
+        currentEnemyCurrentHp = 0;
+        if (enemyHpEl) enemyHpEl.textContent = 0;
+        if (enemyHpBarEl) enemyHpBarEl.style.width = '0%';
+        if (consoleOutputEl) consoleOutputEl.textContent = logText + `[SUCCESS] Output valid: ${JSON.stringify(execResult.result)}\n⚡ Monster ${currentActiveQuest.enemy} dikalahkan!`;
+
+        // Mark complete & reward
+        setTimeout(() => {
+          const reward = state.markQuestComplete(
+            currentActiveQuest.id,
+            currentActiveQuest.xpReward,
+            currentActiveQuest.coinReward,
+            currentActiveQuest.isBoss
+          );
+
+          updateHUD();
+
+          if (vicRewardXp) vicRewardXp.textContent = `+${reward.earnedXp} XP`;
+          if (vicRewardCoins) vicRewardCoins.textContent = `+${reward.earnedCoins} ByteCoins`;
+          if (modalVictory) modalVictory.classList.remove('hidden');
+
+          if (reward.leveledUp) {
+            sound.playLevelUp();
+            alert(`🎉 LEVEL UP! Kamu naik ke Level ${reward.currentLevel}! HP maksimum bertambah.`);
+          }
+        }, 500);
+
+      } else {
+        sound.playError();
+        sound.playDamage();
+        if (consoleOutputEl) consoleOutputEl.textContent = logText + `[VALIDASI GAGAL] ${validation.message}\n(Hasil return: ${JSON.stringify(execResult.result)})`;
+        
+        const dmg = 10;
+        const dmgRes = state.takeDamage(dmg);
+        updateHUD();
+        alert(`⚠️ Validasi Belum Tepat: ${validation.message}. Terkena ${dmg} damage!`);
+      }
+
+      btnRunCode.disabled = false;
+      btnRunCode.textContent = 'JALANKAN KODE (RUN) ⚡';
+    });
+  }
 
   // Hint Button
-  btnHint.addEventListener('click', () => {
-    sound.playClick();
-    if (!currentActiveQuest) return;
+  if (btnHint) {
+    btnHint.addEventListener('click', () => {
+      sound.playClick();
+      if (!currentActiveQuest) return;
 
-    if (state.state.inventory.hintScroll > 0) {
-      state.state.inventory.hintScroll--;
-      updateHUD();
-      hintTextEl.innerHTML = currentActiveQuest.hint;
-      hintBox.classList.remove('hidden');
-    } else {
-      if (confirm('Kamu tidak punya Hint Scroll! Beli 1 Hint Scroll seharga 25 ByteCoins di Shop?')) {
-        const buyRes = state.buyItem('hintScroll', 25);
-        if (buyRes.success) {
-          state.state.inventory.hintScroll--;
-          updateHUD();
-          hintTextEl.innerHTML = currentActiveQuest.hint;
-          hintBox.classList.remove('hidden');
-        } else {
-          alert(buyRes.reason);
+      if (state.state.inventory.hintScroll > 0) {
+        state.state.inventory.hintScroll--;
+        updateHUD();
+        if (hintTextEl) hintTextEl.innerHTML = currentActiveQuest.hint;
+        if (hintBox) hintBox.classList.remove('hidden');
+      } else {
+        if (confirm('Kamu tidak punya Hint Scroll! Beli 1 Hint Scroll seharga 25 ByteCoins di Shop?')) {
+          const buyRes = state.buyItem('hintScroll', 25);
+          if (buyRes.success) {
+            state.state.inventory.hintScroll--;
+            updateHUD();
+            if (hintTextEl) hintTextEl.innerHTML = currentActiveQuest.hint;
+            if (hintBox) hintBox.classList.remove('hidden');
+          } else {
+            alert(buyRes.reason);
+          }
         }
       }
-    }
-  });
+    });
+  }
 
-  // Back to Realms
-  btnBackToRealms.addEventListener('click', () => {
-    sound.playClick();
-    battleView.classList.add('hidden');
-    realmSelectView.classList.remove('hidden');
-    renderRealms();
-  });
+  // Back to Realms / Quest list
+  if (btnBackToRealms) {
+    btnBackToRealms.addEventListener('click', () => {
+      sound.playClick();
+      battleView.classList.add('hidden');
+      if (currentActiveQuest && currentActiveQuest.realmId) {
+        questsContainer.classList.remove('hidden');
+        renderQuests(currentActiveQuest.realmId);
+      } else if (currentSelectedRealmId) {
+        questsContainer.classList.remove('hidden');
+        renderQuests(currentSelectedRealmId);
+      } else {
+        realmSelectView.classList.remove('hidden');
+        renderRealms();
+      }
+    });
+  }
 
   // Next Quest Modal Button
-  btnNextQuest.addEventListener('click', () => {
-    sound.playClick();
-    modalVictory.classList.add('hidden');
-    battleView.classList.add('hidden');
-    realmSelectView.classList.remove('hidden');
-    renderRealms();
-  });
+  if (btnNextQuest) {
+    btnNextQuest.addEventListener('click', () => {
+      sound.playClick();
+      modalVictory.classList.add('hidden');
+      battleView.classList.add('hidden');
+      if (currentActiveQuest && currentActiveQuest.realmId) {
+        questsContainer.classList.remove('hidden');
+        renderQuests(currentActiveQuest.realmId);
+      } else if (currentSelectedRealmId) {
+        questsContainer.classList.remove('hidden');
+        renderQuests(currentSelectedRealmId);
+      } else {
+        realmSelectView.classList.remove('hidden');
+        renderRealms();
+      }
+    });
+  }
 
   // Retry Quest on Defeat
-  btnRetryQuest.addEventListener('click', () => {
-    sound.playClick();
-    modalDefeat.classList.add('hidden');
-    state.heal(50); // heal player for retry
-    updateHUD();
-    if (currentActiveQuest) {
-      startBattle(currentActiveQuest);
-    }
-  });
+  if (btnRetryQuest) {
+    btnRetryQuest.addEventListener('click', () => {
+      sound.playClick();
+      modalDefeat.classList.add('hidden');
+      state.heal(50); // heal player for retry
+      updateHUD();
+      if (currentActiveQuest) {
+        startBattle(currentActiveQuest);
+      }
+    });
+  }
 
   // Shop Modals
-  btnOpenShop.addEventListener('click', () => {
-    sound.playClick();
-    shopCoins.textContent = state.state.player.coins;
-    modalShop.classList.remove('hidden');
-  });
+  if (btnOpenShop) {
+    btnOpenShop.addEventListener('click', () => {
+      sound.playClick();
+      if (shopCoins) shopCoins.textContent = state.state.player.coins;
+      modalShop.classList.remove('hidden');
+    });
+  }
 
-  btnCloseShop.addEventListener('click', () => {
-    sound.playClick();
-    modalShop.classList.add('hidden');
-  });
+  if (btnCloseShop) {
+    btnCloseShop.addEventListener('click', () => {
+      sound.playClick();
+      modalShop.classList.add('hidden');
+    });
+  }
 
-  btnBuyPotion.addEventListener('click', () => {
-    sound.playClick();
-    const res = state.buyItem('potion', 30);
-    if (res.success) {
-      alert('Berhasil membeli Mana Potion!');
-      updateHUD();
-      shopCoins.textContent = state.state.player.coins;
-    } else {
-      alert(res.reason);
-    }
-  });
+  if (btnBuyPotion) {
+    btnBuyPotion.addEventListener('click', () => {
+      sound.playClick();
+      const res = state.buyItem('potion', 30);
+      if (res.success) {
+        alert('Berhasil membeli Mana Potion!');
+        updateHUD();
+        if (shopCoins) shopCoins.textContent = state.state.player.coins;
+      } else {
+        alert(res.reason);
+      }
+    });
+  }
 
-  btnBuyShield.addEventListener('click', () => {
-    sound.playClick();
-    const res = state.buyItem('shield', 50);
-    if (res.success) {
-      alert('Berhasil membeli Syntax Shield!');
-      updateHUD();
-      shopCoins.textContent = state.state.player.coins;
-    } else {
-      alert(res.reason);
-    }
-  });
+  if (btnBuyShield) {
+    btnBuyShield.addEventListener('click', () => {
+      sound.playClick();
+      const res = state.buyItem('shield', 50);
+      if (res.success) {
+        alert('Berhasil membeli Syntax Shield!');
+        updateHUD();
+        if (shopCoins) shopCoins.textContent = state.state.player.coins;
+      } else {
+        alert(res.reason);
+      }
+    });
+  }
 
-  btnBuyHint.addEventListener('click', () => {
-    sound.playClick();
-    const res = state.buyItem('hintScroll', 25);
-    if (res.success) {
-      alert('Berhasil membeli Hint Scroll!');
-      updateHUD();
-      shopCoins.textContent = state.state.player.coins;
-    } else {
-      alert(res.reason);
-    }
-  });
+  if (btnBuyHint) {
+    btnBuyHint.addEventListener('click', () => {
+      sound.playClick();
+      const res = state.buyItem('hintScroll', 25);
+      if (res.success) {
+        alert('Berhasil membeli Hint Scroll!');
+        updateHUD();
+        if (shopCoins) shopCoins.textContent = state.state.player.coins;
+      } else {
+        alert(res.reason);
+      }
+    });
+  }
 
   // Inventory Quick Use
-  btnUsePotion.addEventListener('click', () => {
-    sound.playClick();
-    const res = state.useItem('potion');
-    if (res.success) {
-      alert(res.message);
-      updateHUD();
-    } else {
-      alert(res.reason);
-    }
-  });
+  if (btnUsePotion) {
+    btnUsePotion.addEventListener('click', () => {
+      sound.playClick();
+      const res = state.useItem('potion');
+      if (res.success) {
+        alert(res.message);
+        updateHUD();
+      } else {
+        alert(res.reason);
+      }
+    });
+  }
 
-  btnUseShield.addEventListener('click', () => {
-    sound.playClick();
-    const res = state.useItem('shield');
-    if (res.success) {
-      alert(res.message);
-      updateHUD();
-    } else {
-      alert(res.reason);
-    }
-  });
+  if (btnUseShield) {
+    btnUseShield.addEventListener('click', () => {
+      sound.playClick();
+      const res = state.useItem('shield');
+      if (res.success) {
+        alert(res.message);
+        updateHUD();
+      } else {
+        alert(res.reason);
+      }
+    });
+  }
+
+  if (btnUseHint) {
+    btnUseHint.addEventListener('click', () => {
+      sound.playClick();
+      alert(`📜 Kamu memiliki ${state.state.inventory.hintScroll} Hint Scroll. Gunakan saat berada di pertempuran quest untuk meminta bantuan hint jawaban.`);
+    });
+  }
 
   // Sound Toggle
-  elSoundToggle.addEventListener('click', () => {
-    sound.setMuted(!sound.isMuted());
-    updateHUD();
-    if (!sound.isMuted()) sound.playClick();
-  });
+  if (elSoundToggle) {
+    elSoundToggle.addEventListener('click', () => {
+      sound.setMuted(!sound.isMuted());
+      updateHUD();
+      if (!sound.isMuted()) sound.playClick();
+    });
+  }
 
   // Initial render
   updateHUD();
